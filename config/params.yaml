@@ -1,0 +1,59 @@
+# =============================================
+# Model Hyperparameters
+# =============================================
+models:
+  random_forest:
+    n_estimators: 100
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+    class_weight: "balanced"  # For imbalanced datasets
+
+  isolation_forest:
+    n_estimators: 100
+    max_samples: "auto"
+    contamination: 0.01  # Adjust based on dataset
+    random_state: 42
+
+  decision_tree:
+    max_depth: 10
+    min_samples_split: 5
+    min_samples_leaf: 2
+    random_state: 42
+
+  knn:
+    n_neighbors: 5
+    weights: "distance"
+    algorithm: "auto"
+
+# =============================================
+# Adaptive Mechanism
+# =============================================
+adaptive:
+  dynamic_threshold:
+    enabled: True
+    initial_threshold: 0.5
+    window_size: 100  # Number of recent samples to consider
+    alpha: 0.1  # Smoothing factor for Exponentially Weighted Moving Average (EWMA)
+
+# =============================================
+# Data Preprocessing
+# =============================================
+preprocessing:
+  test_size: 0.3
+  random_state: 42
+  normalize: True
+  feature_selection:
+    method: "correlation"  # Options: "correlation", "variance", "mutual_info"
+    threshold: 0.1  # For correlation-based feature selection
+
+# =============================================
+# File Paths
+# =============================================
+paths:
+  raw_data: "data/raw/"
+  processed_data: "data/processed/"
+  models: "results/models/"
+  logs: "results/logs/"
+  plots: "results/plots/"
