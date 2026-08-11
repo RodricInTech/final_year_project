@@ -1,0 +1,13 @@
+# Paths configuration for ACDS
+paths:
+  # Data paths
+  raw_data: "data/raw"
+  processed_data: "data/processed"
+  
+  # Model paths
+  models: "results/models"
+  
+  # Results paths
+  logs: "results/logs"
+  plots: "results/plots"
+  reports: "results/reports"
