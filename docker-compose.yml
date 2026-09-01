@@ -1,0 +1,12 @@
+version: "3.8"
+
+services:
+  acds:
+    build: .
+    image: acds:latest
+    volumes:
+      - ./data:/app/data
+      - ./results:/app/results
+      - ./logs:/app/logs
+    command: ["python", "main.py", "--mode", "all"]
+    restart: on-failure
