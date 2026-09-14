@@ -20,6 +20,7 @@ The ACDS provides a comprehensive solution for network intrusion detection with 
 - [Architecture](ARCHITECTURE.md) - System architecture and component details
 - [Configuration](CONFIGURATION.md) - Configuration parameters and settings
 - [Usage Guide](USAGE.md) - Detailed usage instructions and examples
+- [Containerization](CONTAINERIZATION.md) - Docker and container setup for running the project
 - [Datasets](DATASETS.md) - Dataset information and preparation
 - [Testing](TESTING.md) - Testing guidelines and procedures
 - [Contributing](CONTRIBUTING.md) - Contribution guidelines
