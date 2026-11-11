@@ -1,198 +1,221 @@
-const stats = [
-  { label: 'Threats blocked', value: '24.8k', detail: 'last 24 hours' },
-  { label: 'Models active', value: '12', detail: 'AI detectors' },
-  { label: 'Response time', value: '0.8s', detail: 'average' },
-]
+import { useEffect, useState } from 'react'
+import { backendProbeUrls, mockDashboardData } from './dashboardData.js'
 
-const alerts = [
-  { name: 'Endpoint scan', value: '312', tone: 'bg-sky-500' },
-  { name: 'Credential checks', value: '118', tone: 'bg-sky-300' },
-  { name: 'Policy drift', value: '27', tone: 'bg-sky-100' },
-]
+async function fetchDashboardData() {
+  for (const url of backendProbeUrls) {
+    try {
+      const response = await fetch(url, {
+        headers: { Accept: 'application/json' },
+      })
 
-const features = [
-  {
-    title: 'Adaptive detection',
-    text: 'Continuously learns from evolving traffic patterns to catch anomalies before they spread.',
-  },
-  {
-    title: 'Threat triage',
-    text: 'Prioritizes risky events with smart scoring so your team focuses on the incidents that matter most.',
-  },
-  {
-    title: 'Live response',
-    text: 'Automates actions such as isolation, verification, and alert routing to reduce time to containment.',
-  },
-]
+      if (!response.ok) {
+        throw new Error(`Request failed with status ${response.status}`)
+      }
 
-const network = [
-  { source: 'API Gateway', destination: 'Analytics Cluster', risk: 'High' },
-  { source: 'Admin Panel', destination: 'Identity Service', risk: 'Medium' },
-  { source: 'Internal Edge', destination: 'Data Lake', risk: 'Low' },
-]
+      return await response.json()
+    } catch {
+      // Fall back to the local mock dataset until the backend endpoint is available.
+    }
+  }
+
+  return mockDashboardData
+}
+
+const toneClasses = {
+  emerald: 'bg-emerald-500/15 text-emerald-200 ring-1 ring-emerald-500/30',
+  sky: 'bg-sky-500/15 text-sky-200 ring-1 ring-sky-500/30',
+  violet: 'bg-violet-500/15 text-violet-200 ring-1 ring-violet-500/30',
+  amber: 'bg-amber-500/15 text-amber-200 ring-1 ring-amber-500/30',
+  rose: 'bg-rose-500/15 text-rose-200 ring-1 ring-rose-500/30',
+}
 
 function App() {
+  const [data, setData] = useState(mockDashboardData)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    let active = true
+
+    async function loadData() {
+      const dashboardData = await fetchDashboardData()
+
+      if (active) {
+        setData(dashboardData)
+        setLoading(false)
+      }
+    }
+
+    loadData()
+
+    return () => {
+      active = false
+    }
+  }, [])
+
   return (
-    <div className="min-h-screen bg-sky-50 text-sky-950">
+    <div className="min-h-screen bg-sky-50 text-sky-900">
       <header className="mx-auto max-w-7xl px-6 py-6 lg:px-8">
-        <nav className="flex items-center justify-between rounded-full border border-sky-200 bg-white/80 px-4 py-3 shadow-sm backdrop-blur-sm">
+        <nav className="flex items-center justify-between rounded-full border border-sky-200 bg-white/90 px-4 py-3 shadow-sm shadow-sky-100/80 backdrop-blur-md">
           <div className="flex items-center gap-3">
-            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-sky-600 text-lg font-bold text-white">
-              S
+            <div className="flex h-10 w-10 items-center justify-center rounded-xl bg-gradient-to-br from-sky-500 to-sky-300 text-lg font-bold text-white">
+              A
             </div>
             <div>
-              <p className="text-sm font-semibold tracking-[0.18em] text-sky-500 uppercase">
-                SkyWatch
+              <p className="text-xs font-semibold tracking-[0.22em] text-sky-600 uppercase">
+                {data.system.name}
               </p>
             </div>
           </div>
 
           <div className="hidden items-center gap-8 text-sm text-sky-700 md:flex">
-            <a href="#overview" className="transition hover:text-sky-900">
-              Overview
-            </a>
-            <a href="#features" className="transition hover:text-sky-900">
-              Features
-            </a>
-            <a href="#intel" className="transition hover:text-sky-900">
-              Intelligence
-            </a>
+            <a href="#overview" className="transition hover:text-sky-900">Overview</a>
+            <a href="#pipeline" className="transition hover:text-sky-900">Pipeline</a>
+            <a href="#response" className="transition hover:text-sky-900">Response</a>
           </div>
 
-          <button className="rounded-full bg-sky-600 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-700">
-            Launch dashboard
-          </button>
+          <div className="flex items-center gap-3">
+            <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+              {data.system.status}
+            </span>
+            <button className="rounded-full bg-sky-500 px-5 py-2.5 text-sm font-semibold text-white transition hover:bg-sky-600">
+              View telemetry
+            </button>
+          </div>
         </nav>
       </header>
 
       <main className="mx-auto max-w-7xl px-6 pb-20 lg:px-8">
         <section id="overview" className="py-8 lg:py-12">
-          <div className="grid items-center gap-10 lg:grid-cols-2">
+          <div className="grid items-center gap-8 lg:grid-cols-[1.2fr_0.8fr]">
             <div>
-              <div className="inline-flex items-center rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-medium tracking-[0.2em] text-sky-700 uppercase">
-                Live AI network protection
+              <div className="inline-flex items-center rounded-full border border-sky-200 bg-sky-100 px-3 py-1 text-[10px] font-medium tracking-[0.2em] text-sky-700 uppercase">
+                Adaptive cyber defense
               </div>
 
-              <h1 className="mt-6 max-w-xl text-4xl font-bold tracking-tight text-sky-950 sm:text-5xl lg:text-6xl">
-                See threats before they reach your systems.
+              <h1 className="mt-6 max-w-2xl text-4xl font-bold tracking-tight text-sky-950 sm:text-5xl lg:text-6xl">
+                Detect evolving threats before they spread.
               </h1>
 
               <p className="mt-5 max-w-xl text-lg leading-8 text-sky-700">
-                Monitor behavior, detect suspicious activity, and automate your response with a focused security command center built for speed and clarity.
+                This system combines preprocessing, adaptive thresholding, simulation-based evaluation, and automated incident response to defend resource-constrained environments with minimal overhead.
               </p>
 
               <div className="mt-8 flex flex-wrap items-center gap-4">
-                <button className="rounded-full bg-sky-600 px-6 py-3 text-sm font-semibold text-white transition hover:bg-sky-700">
+                <button className="rounded-full bg-sky-500 px-6 py-3 text-sm font-semibold text-white transition hover:bg-sky-600">
                   Start monitoring
                 </button>
                 <button className="rounded-full border border-sky-200 bg-white px-6 py-3 text-sm font-semibold text-sky-700 transition hover:border-sky-300 hover:text-sky-900">
-                  View report
+                  Run simulation
                 </button>
               </div>
 
-              <div className="mt-10 grid gap-4 sm:grid-cols-3">
-                {stats.map(({ label, value, detail }) => (
-                  <div key={label} className="rounded-2xl border border-sky-200 bg-white p-4 shadow-sm">
-                    <p className="text-xs uppercase tracking-[0.18em] text-sky-500">{label}</p>
-                    <p className="mt-3 text-2xl font-bold text-sky-900">{value}</p>
+              <div className="mt-10 grid gap-4 sm:grid-cols-2 xl:grid-cols-4">
+                {data.metrics.map(({ label, value, detail }) => (
+                  <div key={label} className="rounded-2xl border border-sky-100 bg-white p-4 shadow-sm shadow-sky-100/80">
+                    <p className="text-[10px] uppercase tracking-[0.18em] text-sky-500">{label}</p>
+                    <p className="mt-3 text-2xl font-bold text-sky-950">{value}</p>
                     <p className="mt-1 text-xs text-sky-600">{detail}</p>
                   </div>
                 ))}
               </div>
             </div>
 
-            <div className="relative">
-              <div className="rounded-[30px] border border-sky-200 bg-white p-5 shadow-soft">
-                <div className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3">
+            <div className="rounded-[32px] border border-sky-200 bg-white p-5 shadow-lg shadow-sky-100/80">
+              <div className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3">
+                <div>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-sky-500">System status</p>
+                  <p className="mt-1 text-lg font-semibold text-sky-950">{data.system.mode}</p>
+                </div>
+                <span className="rounded-full bg-emerald-100 px-3 py-1 text-xs font-medium text-emerald-700 ring-1 ring-emerald-200">
+                  {data.system.status}
+                </span>
+              </div>
+
+              <div className="mt-5 rounded-2xl border border-sky-100 bg-sky-50 p-5">
+                <div className="flex items-end justify-between">
                   <div>
-                    <p className="text-xs uppercase tracking-[0.2em] text-sky-500">System health</p>
-                    <p className="mt-1 text-lg font-semibold text-sky-900">Protected</p>
+                    <p className="text-[10px] uppercase tracking-[0.2em] text-sky-500">Threat score</p>
+                    <p className="mt-2 text-4xl font-bold text-sky-950">92%</p>
                   </div>
-                  <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-medium text-sky-700">
-                    Healthy
-                  </span>
+                  <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-500 text-xl text-white">
+                    ↑
+                  </div>
                 </div>
 
-                <div className="mt-5 rounded-2xl border border-sky-100 bg-sky-50 p-5">
-                  <div className="flex items-end justify-between">
+                <div className="mt-6">
+                  <div className="mb-2 flex items-center justify-between text-xs text-sky-600">
+                    <span>Network activity</span>
+                    <span>7.4k events</span>
+                  </div>
+                  <div className="h-2.5 rounded-full bg-sky-100">
+                    <div className="h-full w-[72%] rounded-full bg-gradient-to-r from-sky-500 to-sky-300" />
+                  </div>
+                </div>
+              </div>
+
+              <div className="mt-6 space-y-4">
+                {data.attackScenarios.map(({ name, score, state }) => (
+                  <div key={name} className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3">
                     <div>
-                      <p className="text-xs uppercase tracking-[0.22em] text-sky-500">Threat score</p>
-                      <p className="mt-2 text-4xl font-bold text-sky-950">92%</p>
+                      <p className="text-sm font-semibold text-sky-900">{name}</p>
+                      <p className="text-xs text-sky-600">{state}</p>
                     </div>
-                    <div className="flex h-12 w-12 items-center justify-center rounded-full bg-sky-600 text-xl text-white">
-                      ↑
-                    </div>
+                    <span className="text-sm font-semibold text-sky-700">{score}</span>
                   </div>
-
-                  <div className="mt-6">
-                    <div className="mb-2 flex items-center justify-between text-xs text-sky-600">
-                      <span>Network activity</span>
-                      <span>7.4k events</span>
-                    </div>
-                    <div className="h-2.5 rounded-full bg-sky-100">
-                      <div className="h-full w-[72%] rounded-full bg-sky-500"></div>
-                    </div>
-                  </div>
-                </div>
-
-                <div className="mt-6 space-y-4">
-                  {alerts.map(({ name, value, tone }) => (
-                    <div key={name} className="flex items-center justify-between rounded-2xl border border-sky-100 bg-white px-4 py-3">
-                      <div className="flex items-center gap-3">
-                        <span className={`h-2.5 w-2.5 rounded-full ${tone}`}></span>
-                        <span className="text-sm font-medium text-sky-800">{name}</span>
-                      </div>
-                      <span className="text-sm font-semibold text-sky-900">{value}</span>
-                    </div>
-                  ))}
-                </div>
+                ))}
               </div>
             </div>
           </div>
         </section>
 
-        <section id="features" className="py-8 lg:py-14">
+        <section id="pipeline" className="py-8 lg:py-14">
           <div className="mb-8 flex items-end justify-between gap-4">
             <div>
-              <p className="text-xs font-semibold uppercase tracking-[0.22em] text-sky-500">Features</p>
-              <h2 className="mt-2 text-3xl font-bold text-sky-950">Built for fast decisions</h2>
+              <p className="text-[10px] font-semibold uppercase tracking-[0.22em] text-sky-600">Pipeline</p>
+              <h2 className="mt-2 text-3xl font-bold text-sky-950">Backend modules in active use</h2>
             </div>
+            <span className="rounded-full border border-sky-200 bg-white px-3 py-1 text-xs font-medium text-sky-700">
+              {loading ? 'Syncing…' : `Updated ${data.system.lastUpdated}`}
+            </span>
           </div>
 
-          <div className="grid gap-5 md:grid-cols-3">
-            {features.map(({ title, text }) => (
-              <div key={title} className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm">
-                <div className="mb-5 flex h-12 w-12 items-center justify-center rounded-2xl bg-sky-100 text-lg text-sky-700">
-                  ✓
+          <div className="grid gap-5 md:grid-cols-2 xl:grid-cols-3">
+            {data.modules.map(({ name, status, detail, tone }) => (
+              <div key={name} className="rounded-3xl border border-sky-200 bg-white p-6 shadow-sm shadow-sky-100/70">
+                <div className="flex items-center justify-between gap-3">
+                  <div className={`inline-flex items-center rounded-full px-2.5 py-1 text-xs font-medium ${toneClasses[tone]}`}>
+                    {status}
+                  </div>
+                  <div className="flex h-10 w-10 items-center justify-center rounded-2xl bg-sky-100 text-lg text-sky-700">✓</div>
                 </div>
-                <h3 className="text-xl font-semibold text-sky-900">{title}</h3>
-                <p className="mt-3 text-sm leading-7 text-sky-700">{text}</p>
+                <h3 className="mt-5 text-xl font-semibold text-sky-950">{name}</h3>
+                <p className="mt-3 text-sm leading-7 text-sky-700">{detail}</p>
               </div>
             ))}
           </div>
         </section>
 
-        <section id="intel" className="py-8 lg:py-14">
+        <section id="response" className="py-8 lg:py-14">
           <div className="grid gap-8 lg:grid-cols-[1.1fr_0.9fr]">
-            <div className="rounded-[28px] border border-sky-200 bg-white p-6 shadow-sm">
+            <div className="rounded-[28px] border border-sky-200 bg-white p-6 shadow-sm shadow-sky-100/70">
               <div className="flex items-center justify-between">
                 <div>
-                  <p className="text-xs uppercase tracking-[0.2em] text-sky-500">Live feed</p>
-                  <h3 className="mt-2 text-2xl font-bold text-sky-950">Threat map</h3>
+                  <p className="text-[10px] uppercase tracking-[0.2em] text-sky-600">Network map</p>
+                  <h3 className="mt-2 text-2xl font-bold text-sky-950">Live traffic paths</h3>
                 </div>
-                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-medium text-sky-700">
-                  Updated 2 mins ago
+                <span className="rounded-full bg-sky-100 px-3 py-1 text-xs font-medium text-sky-700 ring-1 ring-sky-200">
+                  {data.system.lastUpdated}
                 </span>
               </div>
 
               <div className="mt-6 space-y-3">
-                {network.map(({ source, destination, risk }) => (
-                  <div key={source} className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3">
+                {data.signalMap.map(({ source, destination, risk }) => (
+                  <div key={`${source}-${destination}`} className="flex items-center justify-between rounded-2xl border border-sky-100 bg-sky-50 px-4 py-3">
                     <div>
                       <p className="text-sm font-semibold text-sky-900">{source}</p>
                       <p className="text-xs text-sky-600">→ {destination}</p>
                     </div>
-                    <span className="rounded-full bg-white px-2.5 py-1 text-xs font-medium text-sky-700 border border-sky-200">
+                    <span className="rounded-full border border-sky-200 bg-white px-2.5 py-1 text-xs font-medium text-sky-700">
                       {risk}
                     </span>
                   </div>
@@ -200,24 +223,29 @@ function App() {
               </div>
             </div>
 
-            <div className="rounded-[28px] border border-sky-200 bg-sky-100 p-6">
-              <p className="text-xs uppercase tracking-[0.2em] text-sky-600">Response</p>
-              <h3 className="mt-2 text-2xl font-bold text-sky-900">Security summary</h3>
+            <div className="rounded-[28px] border border-sky-200 bg-sky-50 p-6 shadow-sm shadow-sky-100/70">
+              <p className="text-[10px] uppercase tracking-[0.2em] text-sky-600">Response engine</p>
+              <h3 className="mt-2 text-2xl font-bold text-sky-950">Automated actions</h3>
 
-              <div className="mt-6 rounded-3xl bg-white p-5 shadow-sm">
-                <div className="flex items-center justify-between">
-                  <span className="text-sm text-sky-600">Containment score</span>
-                  <span className="text-2xl font-bold text-sky-950">88%</span>
-                </div>
-                <div className="mt-4 h-2.5 rounded-full bg-sky-100">
-                  <div className="h-full w-[88%] rounded-full bg-sky-500"></div>
-                </div>
+              <div className="mt-6 grid gap-3 sm:grid-cols-2">
+                {data.actions.map(({ label, value }) => (
+                  <div key={label} className="rounded-2xl border border-sky-200 bg-white p-4">
+                    <p className="text-xs uppercase tracking-[0.18em] text-sky-500">{label}</p>
+                    <p className="mt-2 text-2xl font-bold text-sky-950">{value}</p>
+                  </div>
+                ))}
               </div>
 
-              <div className="mt-6 space-y-3 text-sm text-sky-800">
-                <div className="rounded-2xl bg-white px-4 py-3">3 suspicious accounts reviewed</div>
-                <div className="rounded-2xl bg-white px-4 py-3">2 endpoints isolated automatically</div>
-                <div className="rounded-2xl bg-white px-4 py-3">1 escalation sent to security ops</div>
+              <div className="mt-6 space-y-3">
+                {data.responseTimeline.map(({ type, detail, time }) => (
+                  <div key={`${type}-${time}`} className="flex items-start justify-between gap-4 rounded-2xl border border-sky-200 bg-white px-4 py-3">
+                    <div>
+                      <p className="text-sm font-semibold text-sky-900">{type}</p>
+                      <p className="text-xs text-sky-600">{detail}</p>
+                    </div>
+                    <span className="whitespace-nowrap text-[10px] uppercase tracking-[0.18em] text-sky-500">{time}</span>
+                  </div>
+                ))}
               </div>
             </div>
           </div>
