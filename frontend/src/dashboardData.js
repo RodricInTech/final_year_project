@@ -1,7 +1,7 @@
 export const backendProbeUrls = [
   '/api/system-status',
   'http://localhost:5000/api/system-status',
-  'http://localhost:8000/api/system-status',
+  'http://127.0.0.1:5000/api/system-status',
 ]
 
 export const mockDashboardData = {
